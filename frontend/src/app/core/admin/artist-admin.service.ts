@@ -29,6 +29,9 @@ export class ArtistAdminService {
 
   readonly getStats = () => this.http.get<ArtistStats>(`${this.apiUrl}/stats`);
 
+  /** Toàn bộ nghệ sĩ theo tên A–Z, cho ô chọn nghệ sĩ (form album, bộ lọc bảng album). */
+  readonly getAllArtists = () => this.http.get<ArtistInList[]>(this.apiUrl);
+
   readonly getArtist = (id: string) => this.http.get<Artist>(`${this.apiUrl}/${id}`);
 
   /** Trả về nghệ sĩ vừa tạo. */

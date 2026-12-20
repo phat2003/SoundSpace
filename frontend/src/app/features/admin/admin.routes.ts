@@ -37,8 +37,18 @@ export const adminRoutes: Routes = [
   {
     path: 'albums',
     title: 'Quản lý album · SoundSpace',
-    loadComponent: placeholder,
-    data: { title: 'Album', icon: 'album' },
+    loadComponent: () => import('./albums/album-list').then((m) => m.AlbumList),
+  },
+  {
+    path: 'albums/new',
+    title: 'Thêm album · SoundSpace',
+    loadComponent: () => import('./albums/album-form').then((m) => m.AlbumForm),
+  },
+  {
+    // :id được gán vào input id của AlbumForm (withComponentInputBinding).
+    path: 'albums/:id/edit',
+    title: 'Sửa album · SoundSpace',
+    loadComponent: () => import('./albums/album-form').then((m) => m.AlbumForm),
   },
   {
     path: 'songs',
