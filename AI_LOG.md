@@ -1,3 +1,42 @@
+## [2026-12-20] - Giao diện quản lý album (nhánh feature/album-crud)
+- **Thay đổi:**
+  - FE mới: `features/admin/albums/album-list.ts` (/admin/albums), `album-form.ts` (/admin/albums/new, /admin/albums/:id/edit), `album-tracklist.ts` (khối danh sách bài); `core/admin/album-admin.service.ts`; `core/models/album.ts`. Sửa `features/admin/admin.routes.ts`, `core/admin/artist-admin.service.ts` (thêm `getAllArtists`).
+  - BE: paging album nhận `type` + `status` (thay `isActive`), thêm `GET api/admin/album/stats`; mới `AlbumStatsDto`, `SeedWorks/Constants/AlbumFilters.cs`; `AlbumInListDto` thêm `ArtistAvatarUrl`.
+- **Quyết định kỹ thuật / Fix lỗi:**
+  - Theo mẫu Stitch "Quản lý album" + "Thêm / Sửa album"; bỏ phần ngoài MVP (chờ duyệt / bản nháp / phát hành, stream, UPC/ISRC, thể loại, kênh phân phối, bản quyền, Live Album, Tác giả, Gắn hàng loạt, Thêm bài hát mới, xuất báo cáo).
+  - Thẻ / nút lọc: Tổng / Đang hiển thị / Đang ẩn / Chưa có bài (`status=empty` = NOT EXISTS Songs); ô lọc Nghệ sĩ + Định dạng.
+  - Lưu 2 bước: POST/PUT album → PUT `{id}/songs` chỉ khi danh sách đổi; bước 2 lỗi thì giữ id album vừa tạo (`albumId` linkedSignal) để lần lưu sau là sửa, không tạo trùng.
+  - Danh sách bài chỉ đổi trên giao diện tới khi lưu; bài vừa gỡ được giữ trong kết quả tìm để thêm lại.
+  - Đổi thứ tự: HTML5 drag & drop gốc + nút ↑/↓ cho bàn phím, thông báo `role="status"`; không thêm @angular/cdk.
+  - Tìm bài debounce 300ms bằng `timer` + `switchMap` trong `rxResource`, chỉ tải khi khung kết quả mở.
+  - Nút lưu trên thanh đầu trang `sticky top-16`, ngoài thẻ form → `form="album-form"`.
+- **Lưu ý kỹ thuật / Migration:** Không có migration. API đang chạy trong Visual Studio khoá `bin` → build kiểm tra ra thư mục tạm (OK); cần chạy lại API để có `stats` + tham số mới.
+- **Checklist [x] Các việc đã thực hiện:**
+  - [x] BE: lọc type/status, stats, ảnh nghệ sĩ; build OK
+  - [x] FE: danh sách, form, khối danh sách bài; `npx ng build` OK
+  - [x] Cập nhật báo cáo API + thêm báo cáo giao diện vào Obsidian `Task/Admin - content management.md`
+  - [ ] Người dùng tự test, commit + PR (gồm cả phần API CRUD album chưa commit)
+- **Next steps:** API CRUD bài hát (upload MP3, gán nghệ sĩ qua SongArtists) → giao diện quản lý bài hát.
+
+## [2026-11-27] - API CRUD album + gán nghệ sĩ, bài hát (nhánh feature/album-crud)
+- **Thay đổi:**
+  - Mới: `Core/Models/Catalog/AlbumDto.cs`, `AlbumInListDto.cs`, `CreateUpdateAlbumRequest.cs`, `AlbumSongDto.cs`, `UpdateAlbumSongsRequest.cs`; `Core/IRepositories/IAlbumRepository.cs`; `Data/Repositories/AlbumRepository.cs`; `Api/Controllers/AdminApi/AlbumController.cs`.
+  - Sửa: `ISongRepository`/`SongRepository` (thêm `GetByAlbumIdAsync`, `GetByIdsAsync`, `GetAlbumSongsAsync`, `GetSingleSongsAsync`, nhận `IMapper`); `IUnitOfWork`/`UnitOfWork` (thêm `Albums`).
+- **Quyết định kỹ thuật / Fix lỗi:**
+  - API `api/admin/album`: paging (`keyword`, `artistId`, `isActive`), `{id}`, POST, PUT `{id}`, DELETE `?ids=`, GET/PUT `{id}/songs`, GET `single-songs`.
+  - Gán nghệ sĩ = `Album.ArtistId` (nghệ sĩ chính), kiểm tra tồn tại → 400 "Nghệ sĩ không tồn tại.".
+  - Gán bài = `PUT {id}/songs` gửi cả danh sách theo thứ tự → đặt `AlbumId` + `TrackNumber = vị trí + 1`; bài bị bỏ thành single; không nhận bài đang thuộc album khác.
+  - Xoá album: tự gỡ bài (`AlbumId`/`TrackNumber` = null, vì FK SetNull không xoá TrackNumber) trong cùng `CompleteAsync`, rồi dọn ảnh bìa R2.
+  - Tên nghệ sĩ / số bài / tên nghệ sĩ của bài điền bằng truy vấn phụ cho các dòng trong trang (không có navigation property).
+  - **Giao diện quản lý album chưa làm:** Stitch chưa có màn quản lý / thêm-sửa album (theo quy tắc CLAUDE.md phải dừng và báo).
+- **Lưu ý kỹ thuật / Migration:** Không có migration. `AlbumType` gửi dạng số (0 Single, 1 EP, 2 Album). Test cần tạo bài hát bằng SQL (chưa có API bài hát).
+- **Checklist [x] Các việc đã thực hiện:**
+  - [x] DTO + repository + controller album, gán bài hát
+  - [x] `dotnet build` thành công (0 warning)
+  - [x] Báo cáo vào Obsidian `Task/Admin - content management.md`
+  - [ ] Người dùng tự test trên Swagger, commit + PR
+- **Next steps:** Bổ sung màn Stitch "Quản lý album" + "Thêm / Sửa album" → làm giao diện `/admin/albums`; sau đó API CRUD bài hát.
+
 ## [2026-11-25] - Giao diện quản lý nghệ sĩ (nhánh feature/artist-crud)
 - **Thay đổi:**
   - FE mới: `features/admin/artists/artist-list.ts` (/admin/artists), `artist-form.ts` (/admin/artists/new, /admin/artists/:id/edit); `features/admin/image-upload-field.ts`; `core/admin/artist-admin.service.ts`; `core/models/artist.ts`. Sửa `features/admin/admin.routes.ts`.

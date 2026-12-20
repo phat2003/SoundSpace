@@ -12,11 +12,13 @@ namespace SoundSpace.Data.SeedWorks
         public UnitOfWork(ApplicationDbContext context, IMapper mapper)
         {
             _context = context;
+            Albums = new AlbumRepository(context, mapper);
             Artists = new ArtistRepository(context, mapper);
             Genres = new GenreRepository(context, mapper);
-            Songs = new SongRepository(context);
+            Songs = new SongRepository(context, mapper);
         }
 
+        public IAlbumRepository Albums { get; private set; }
         public IArtistRepository Artists { get; private set; }
         public IGenreRepository Genres { get; private set; }
         public ISongRepository Songs { get; private set; }
