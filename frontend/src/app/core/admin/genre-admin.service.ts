@@ -16,6 +16,9 @@ export class GenreAdminService {
       params: { keyword, pageIndex, pageSize },
     });
 
+  /** Toàn bộ thể loại, cho ô chọn thể loại (nhập nhạc Jamendo). */
+  readonly getAllGenres = () => this.http.get<Genre[]>(this.apiUrl);
+
   /** Trả về thể loại vừa tạo. */
   readonly createGenre = (request: CreateUpdateGenreRequest) =>
     this.http.post<Genre>(this.apiUrl, request);

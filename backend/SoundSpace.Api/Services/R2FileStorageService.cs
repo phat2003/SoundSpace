@@ -66,10 +66,39 @@ namespace SoundSpace.Api.Services
             return new AudioStreamDto { Url = url, ExpiresAt = expiresAt };
         }
 
+        public async Task<long?> GetAudioFileSizeAsync(string key, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                // HEAD request: chỉ đọc thông tin file, không tải nội dung.
+                var metadata = await _s3Client.GetObjectMetadataAsync(_settings.AudioBucketName, key, cancellationToken);
+                return metadata.ContentLength;
+            }
+            catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+        }
+
         public async Task DeleteAudioAsync(string key, CancellationToken cancellationToken = default)
         {
             // R2 vẫn báo thành công nếu key không tồn tại.
             await _s3Client.DeleteObjectAsync(_settings.AudioBucketName, key, cancellationToken);
+        }
+
+        public async Task DeleteUnusedAudiosAsync(IEnumerable<string?> keys)
+        {
+            foreach (var key in keys.OfType<string>().Distinct())
+            {
+                try
+                {
+                    await DeleteAudioAsync(key, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Không xoá được file nhạc {Key} trên R2", key);
+                }
+            }
         }
 
         public async Task<bool> DeleteImageAsync(string imageUrl, CancellationToken cancellationToken = default)

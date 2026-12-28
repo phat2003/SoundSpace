@@ -132,6 +132,14 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
 });
 builder.Services.AddScoped<IFileStorageService, R2FileStorageService>();
 
+// Nguồn nhạc dự phòng Jamendo: HttpClient có sẵn BaseAddress. Chưa điền ClientId thì API vẫn chạy, chỉ các API Jamendo báo lỗi.
+builder.Services.Configure<JamendoSettings>(configuration.GetSection("JamendoSettings"));
+builder.Services.AddHttpClient<IJamendoService, JamendoService>((sp, client) =>
+{
+    client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<JamendoSettings>>().Value.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
 // Repository + UnitOfWork (theo TeduBlog): controller đọc / ghi database qua IUnitOfWork.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 

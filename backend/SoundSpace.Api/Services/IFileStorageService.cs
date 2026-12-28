@@ -13,7 +13,13 @@ namespace SoundSpace.Api.Services
         // Cấp presigned URL (link tạm thời, hết hạn sau AudioUrlExpireInMinutes) để nghe file nhạc trong bucket private.
         Task<AudioStreamDto> GetAudioUrlAsync(string key);
 
+        // Dung lượng (byte) của file nhạc trên R2; null nếu key không tồn tại (chưa upload hoặc đã bị xoá).
+        Task<long?> GetAudioFileSizeAsync(string key, CancellationToken cancellationToken = default);
+
         Task DeleteAudioAsync(string key, CancellationToken cancellationToken = default);
+
+        // Dọn các file nhạc không còn dùng sau khi database đã lưu xong (đổi file, xoá bài). Giống DeleteUnusedImagesAsync.
+        Task DeleteUnusedAudiosAsync(IEnumerable<string?> keys);
 
         // Trả về false nếu URL không thuộc bucket ảnh (ví dụ link ảnh bên ngoài) nên không có gì để xoá.
         Task<bool> DeleteImageAsync(string imageUrl, CancellationToken cancellationToken = default);

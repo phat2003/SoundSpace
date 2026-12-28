@@ -226,6 +226,10 @@ namespace SoundSpace.Data.Migrations
                     b.Property<DateTime?>("DateModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -241,9 +245,15 @@ namespace SoundSpace.Data.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(250)");
 
+                    b.Property<int>("Source")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Source", "ExternalId")
                         .IsUnique();
 
                     b.ToTable("Artists");
@@ -302,7 +312,6 @@ namespace SoundSpace.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("AudioFilePath")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
@@ -325,11 +334,27 @@ namespace SoundSpace.Data.Migrations
                     b.Property<int>("DurationSeconds")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ExternalAudioUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ExternalUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<Guid>("GenreId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsVisible")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("LicenseUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("Lyrics")
                         .HasColumnType("text");
@@ -343,6 +368,9 @@ namespace SoundSpace.Data.Migrations
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasColumnType("varchar(250)");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -363,6 +391,9 @@ namespace SoundSpace.Data.Migrations
                     b.HasIndex("PlayCount");
 
                     b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Source", "ExternalId")
                         .IsUnique();
 
                     b.ToTable("Songs");
