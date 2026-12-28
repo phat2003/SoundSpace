@@ -1,3 +1,39 @@
+## [2026-12-25] - Giao diện quản lý bài hát + khối Nhập từ Jamendo (nhánh feature/song-crud)
+- **Thay đổi:**
+  - FE mới: `features/admin/songs/song-list.ts` (/admin/songs), `jamendo-import.ts`; `core/admin/song-admin.service.ts`, `jamendo-admin.service.ts`; `core/models/song.ts`, `jamendo.ts`. Sửa `genre-admin.service.ts` (thêm `getAllGenres`), `admin.routes.ts` (bỏ `placeholder`).
+  - BE: `GET api/admin/song/stats`; mới `SongStatsDto`; `ISongRepository`/`SongRepository.GetStatsAsync`.
+- **Quyết định kỹ thuật / Fix lỗi:**
+  - Theo mẫu Stitch "Quản lý bài hát & Jamendo"; bỏ phần ngoài MVP / không có dữ liệu (chờ duyệt, tăng trưởng, cấu hình API key trên web, độ trễ, đồng bộ hàng loạt / từng bài, nghe thử trong bảng). Thêm ẩn/hiện, chọn thể loại khi nhập, nhập nhiều bài, link ghi công.
+  - Chỉ gọi Jamendo khi admin bấm tìm (giới hạn request); 12 bài/trang; phân trang theo `hasMore`.
+  - Nghe thử phát thẳng link Jamendo bằng một thẻ `<audio>` chung, dừng khi rời trang, không cộng lượt phát.
+- **Lưu ý kỹ thuật / Migration:** Không có migration mới. Cần chạy lại API để có `stats`; cần `JamendoSettings:ClientId`.
+- **Checklist [x] Các việc đã thực hiện:**
+  - [x] BE stats; FE trang bài hát + khối Jamendo; `npx ng build` và `dotnet build -c Release` OK
+  - [x] Báo cáo Obsidian `Task/Admin - content management.md`
+  - [ ] Người dùng đăng ký Jamendo client_id, tự test, commit + PR
+- **Next steps:** Bổ sung màn Stitch "Thêm / Sửa bài hát" → form upload MP3 + ảnh bìa (API đã có); hiển thị ghi công Jamendo ở player / trang bài hát.
+
+## [2026-12-22] - API CRUD bài hát + nguồn nhạc Jamendo (nhánh feature/song-crud)
+- **Thay đổi:**
+  - Entity: `Domain/Catalog/ContentSource.cs` (mới); `Song` thêm `Source`, `ExternalId`, `ExternalAudioUrl`, `ExternalUrl`, `LicenseUrl`, `AudioFilePath` nullable; `Artist` thêm `Source`, `ExternalId`; index unique (`Source`, `ExternalId`) cho cả hai.
+  - API mới: `Controllers/AdminApi/SongController.cs` (`api/admin/song`: paging, get, POST, PUT, PUT visibility, DELETE), `Controllers/AdminApi/JamendoController.cs` (`api/admin/jamendo`: GET tracks, POST import); `Services/IJamendoService.cs`, `JamendoService.cs`; `ConfigOptions/JamendoSettings.cs`.
+  - Models mới: `Catalog/SongInListDto`, `SongDto`, `CreateUpdateSongRequest`, `UpdateSongVisibilityRequest`; `Jamendo/*` (TrackDto, SearchResultDto, ImportRequest, ImportResultDto); `Player/SongAudioSourceDto`. `AudioStreamDto.ExpiresAt` → nullable.
+  - Sửa: `Controllers/SongController.cs` (stream hỗ trợ Jamendo, thêm CancellationToken), `ISongRepository`/`SongRepository`, `IArtistRepository`/`ArtistRepository`, `IFileStorageService`/`R2FileStorageService` (`GetAudioFileSizeAsync`, `DeleteUnusedAudiosAsync`), `Program.cs`, `appsettingsexample*.json`; mới `SeedWorks/TextHelper.cs`, `SeedWorks/Constants/SongFilters.cs`.
+- **Quyết định kỹ thuật / Fix lỗi:**
+  - Jamendo: nhập metadata vào DB (Song + Artist có `Source = Jamendo`), phát bằng link stream Jamendo, KHÔNG chép MP3/ảnh lên R2 (điều khoản Jamendo cấm cache/lưu lại). Bắt buộc ghi công: tên nghệ sĩ + "Jamendo" + link `ExternalUrl`.
+  - Import lấy lại dữ liệu từ Jamendo theo id (không tin client); nghệ sĩ khớp theo `ExternalId`, không theo tên; thể loại do admin chọn cho cả lần nhập; bài nhập là single.
+  - Bài Local: kiểm tra key MP3 tồn tại trên R2 bằng HEAD + lấy `AudioFileSize` từ R2; `DurationSeconds` do frontend gửi.
+  - `SetArtistsAsync` cập nhật theo diff (không xoá-thêm lại) để tránh lỗi EF trùng khoá đang theo dõi.
+  - Thiếu `ClientId` không chặn khởi động; API Jamendo trả 400.
+- **Lưu ý kỹ thuật / Migration:** Migration `AddContentSourceForJamendo` (tạo bằng `--configuration Release` vì VS khoá bin/Debug). Cần `JamendoSettings:ClientId` trong `appsettings.Development.json` (client_id test `709fa152` của Jamendo đã bị suspend). Swagger: action stream đổi tên `GetStreamUrlAsync`.
+- **Checklist [x] Các việc đã thực hiện:**
+  - [x] Entity + migration
+  - [x] API CRUD bài hát (upload MP3 + ảnh bìa, ẩn/hiện, tìm kiếm, phân trang)
+  - [x] API tìm / nhập bài Jamendo; stream hỗ trợ bài Jamendo
+  - [x] Build Release OK; báo cáo Obsidian `Task/Admin - content management.md`
+  - [ ] Người dùng đăng ký Jamendo client_id, tự test, commit + PR
+- **Next steps:** Bổ sung màn Stitch "Quản lý bài hát" + khối "Nhập từ Jamendo" → giao diện quản lý bài hát (thêm API `stats` nếu màn có thẻ số liệu); hiển thị ghi công Jamendo ở player / trang bài hát.
+
 ## [2026-12-20] - Giao diện quản lý album (nhánh feature/album-crud)
 - **Thay đổi:**
   - FE mới: `features/admin/albums/album-list.ts` (/admin/albums), `album-form.ts` (/admin/albums/new, /admin/albums/:id/edit), `album-tracklist.ts` (khối danh sách bài); `core/admin/album-admin.service.ts`; `core/models/album.ts`. Sửa `features/admin/admin.routes.ts`, `core/admin/artist-admin.service.ts` (thêm `getAllArtists`).

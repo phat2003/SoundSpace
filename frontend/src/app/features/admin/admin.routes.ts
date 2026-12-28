@@ -1,11 +1,5 @@
 import { Routes } from '@angular/router';
 
-// Các trang con chưa làm dùng tạm PagePlaceholder; title / icon truyền qua data (withComponentInputBinding).
-const placeholder = () =>
-  import('../../shared/components/page-placeholder/page-placeholder').then(
-    (m) => m.PagePlaceholder,
-  );
-
 /** Các trang quản trị, nằm dưới /admin (adminGuard đặt ở route cha trong app.routes.ts). */
 export const adminRoutes: Routes = [
   {
@@ -53,8 +47,7 @@ export const adminRoutes: Routes = [
   {
     path: 'songs',
     title: 'Quản lý bài hát · SoundSpace',
-    loadComponent: placeholder,
-    data: { title: 'Bài hát', icon: 'music_note' },
+    loadComponent: () => import('./songs/song-list').then((m) => m.SongList),
   },
   {
     path: 'users',

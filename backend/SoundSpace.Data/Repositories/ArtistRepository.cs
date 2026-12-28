@@ -70,6 +70,30 @@ namespace SoundSpace.Data.Repositories
             return await _context.Artists.AnyAsync(x => x.Slug == slug && x.Id != excludeId, cancellationToken);
         }
 
+        public async Task<HashSet<string>> GetExistingSlugsAsync(IEnumerable<string> slugs, CancellationToken cancellationToken = default)
+        {
+            var slugList = slugs.Distinct().ToList();
+            var existing = await _context.Artists
+                .Where(x => slugList.Contains(x.Slug))
+                .Select(x => x.Slug)
+                .ToListAsync(cancellationToken);
+            return existing.ToHashSet();
+        }
+
+        public async Task<int> CountByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+        {
+            var idList = ids.Distinct().ToList();
+            return await _context.Artists.CountAsync(x => idList.Contains(x.Id), cancellationToken);
+        }
+
+        public async Task<Dictionary<string, Guid>> GetIdsByExternalIdsAsync(ContentSource source, IEnumerable<string> externalIds, CancellationToken cancellationToken = default)
+        {
+            var idList = externalIds.Distinct().ToList();
+            return await _context.Artists
+                .Where(x => x.Source == source && x.ExternalId != null && idList.Contains(x.ExternalId))
+                .ToDictionaryAsync(x => x.ExternalId!, x => x.Id, cancellationToken);
+        }
+
         public async Task<bool> HasAlbumsAsync(Guid artistId, CancellationToken cancellationToken = default)
         {
             return await _context.Albums.AnyAsync(x => x.ArtistId == artistId, cancellationToken);

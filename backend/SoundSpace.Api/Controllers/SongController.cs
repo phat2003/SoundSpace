@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SoundSpace.Api.Services;
+using SoundSpace.Core.Domain.Catalog;
 using SoundSpace.Core.Models.Player;
 using SoundSpace.Core.SeedWorks;
 
@@ -19,17 +20,27 @@ namespace SoundSpace.Api.Controllers
             _fileStorageService = fileStorageService;
         }
 
-        // Cấp link phát nhạc có hạn cho bài đang hiện. File nhạc nằm trong bucket private nên không có link cố định.
+        // Cấp link phát nhạc cho bài đang hiện.
+        // Bài tự upload: file nằm trong bucket private nên cấp presigned URL có hạn. Bài Jamendo: trả link stream của Jamendo.
         [HttpGet("{id:guid}/stream")]
-        public async Task<ActionResult<AudioStreamDto>> GetStreamUrl(Guid id)
+        public async Task<ActionResult<AudioStreamDto>> GetStreamUrlAsync(Guid id, CancellationToken cancellationToken)
         {
-            var audioFilePath = await _unitOfWork.Songs.GetVisibleAudioFilePathAsync(id);
-            if (audioFilePath == null)
+            var audio = await _unitOfWork.Songs.GetVisibleAudioSourceAsync(id, cancellationToken);
+            if (audio == null)
             {
                 return NotFound(new[] { "Không tìm thấy bài hát." });
             }
 
-            return Ok(await _fileStorageService.GetAudioUrlAsync(audioFilePath));
+            if (audio.Source == ContentSource.Jamendo)
+            {
+                return audio.ExternalAudioUrl == null
+                    ? NotFound(new[] { "Bài hát chưa có link phát." })
+                    : Ok(new AudioStreamDto { Url = audio.ExternalAudioUrl });
+            }
+
+            return audio.AudioFilePath == null
+                ? NotFound(new[] { "Bài hát chưa có file nhạc." })
+                : Ok(await _fileStorageService.GetAudioUrlAsync(audio.AudioFilePath));
         }
     }
 }
