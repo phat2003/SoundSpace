@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SongAdminService } from '../../../core/admin/song-admin.service';
 import { getApiErrors } from '../../../core/http/api-error';
@@ -55,11 +56,19 @@ const SELECT_CLASS =
  * Trang quản trị "Bài hát" theo mẫu Stitch "Quản lý bài hát & Jamendo": thẻ số liệu, khối nhập từ Jamendo,
  * bảng bài hát (tìm tên, lọc nguồn / trạng thái, ẩn / hiện, xoá), phân trang.
  * Bỏ phần ngoài MVP / chưa có dữ liệu của mẫu: chờ duyệt, tăng trưởng theo tuần / tháng, đồng bộ lại từng bài, nghe thử trong bảng.
- * Nút "Tải lên" và "Sửa" chưa có vì Stitch chưa có màn Thêm / Sửa bài hát.
+ * Thêm / sửa ở trang riêng (SongForm).
  */
 @Component({
   selector: 'app-song-list',
-  imports: [AdminPageHeader, CellDef, ConfirmDialog, DataTable, JamendoImport, Pagination],
+  imports: [
+    AdminPageHeader,
+    CellDef,
+    ConfirmDialog,
+    DataTable,
+    JamendoImport,
+    Pagination,
+    RouterLink,
+  ],
   host: {
     class:
       'mx-auto flex w-full max-w-7xl flex-col gap-space-lg px-space-md py-space-xl sm:px-space-lg',
@@ -68,7 +77,25 @@ const SELECT_CLASS =
     <app-admin-page-header
       title="Kho bài hát"
       description="Quản lý bài hát tự tải lên và bài nhập từ Jamendo."
-    />
+    >
+      <a
+        routerLink="/admin/songs/new"
+        class="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-label-md text-on-primary shadow-[0_0_20px_rgba(208,188,255,0.35)] transition-all hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+      >
+        <span class="material-symbols-outlined text-[20px]!" aria-hidden="true">upload_file</span>
+        Tải lên bài hát
+      </a>
+    </app-admin-page-header>
+
+    @if (savedNotice) {
+      <p
+        role="status"
+        class="flex items-center gap-2 rounded-xl bg-secondary/10 px-4 py-3 text-body-md text-secondary"
+      >
+        <span class="material-symbols-outlined text-lg!" aria-hidden="true">check_circle</span>
+        {{ savedNotice }}
+      </p>
+    }
 
     <!-- Thẻ số liệu -->
     <dl class="grid grid-cols-2 gap-gutter xl:grid-cols-4">
@@ -247,6 +274,14 @@ const SELECT_CLASS =
         </ng-template>
         <ng-template appCell="actions" let-song>
           <div class="flex items-center justify-end gap-2">
+            <a
+              [routerLink]="['/admin/songs', song.id, 'edit']"
+              [attr.aria-label]="'Sửa bài ' + song.title"
+              title="Sửa"
+              class="flex rounded-lg bg-surface-container-high p-2 text-on-surface-variant transition-all hover:text-primary focus-visible:outline-2 focus-visible:outline-secondary"
+            >
+              <span class="material-symbols-outlined text-[18px]!" aria-hidden="true">edit</span>
+            </a>
             <button
               type="button"
               [disabled]="updatingId() !== null"
@@ -345,9 +380,12 @@ export class SongList {
   protected readonly emptyText = computed(() =>
     this.keyword() || this.source() !== null || this.status()
       ? 'Không có bài hát nào khớp với tìm kiếm / bộ lọc.'
-      : 'Chưa có bài hát nào. Tìm và nhập bài ở khối "Nhập từ Jamendo" phía trên.',
+      : 'Chưa có bài hát nào. Bấm "Tải lên bài hát" hoặc nhập bài từ Jamendo ở phía trên.',
   );
 
+  /** Thông báo từ trang Thêm / Sửa (router state), hiện ở đầu trang vì bảng nằm khuất bên dưới. */
+  protected readonly savedNotice: string | null =
+    inject(Router).currentNavigation()?.extras.state?.['notice'] ?? null;
   protected readonly notice = signal<string | null>(null);
   protected readonly actionError = signal<string | null>(null);
   /** Id bài đang gọi API ẩn / hiện. */

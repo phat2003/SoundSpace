@@ -1,3 +1,19 @@
+## [2026-12-28] - Giao diện Thêm / Sửa bài hát (nhánh feature/song-crud)
+- **Thay đổi:**
+  - FE mới: `features/admin/songs/song-form.ts` (/admin/songs/new, /admin/songs/:id/edit), `audio-upload-field.ts`, `audio-preview.ts`, `song-artist-picker.ts`; `shared/utils/validate-audio.ts`, `read-audio-duration.ts`. Sửa `song-list.ts` (nút thêm / sửa, thông báo), `admin.routes.ts`, `core/models/song.ts`, `song/media/album-admin.service.ts`.
+  - BE: `GET api/admin/song/{id}/stream` (nghe thử cả bài ẩn), `GET api/admin/album` (`AlbumRepository.GetAllOrderedAsync`).
+- **Quyết định kỹ thuật / Fix lỗi:**
+  - Theo mẫu Stitch "Thêm / Sửa bài hát"; bỏ phần ngoài MVP (bản nháp / phát hành, explicit, timestamp / LRC, kênh phân phối, bản quyền / ISRC). Chỉ MP3 ≤ 20 MB; nhiều nghệ sĩ; thanh trượt thay sóng âm giả.
+  - Thời lượng đọc bằng thẻ audio của trình duyệt trước khi upload; file hỏng bị chặn sớm.
+  - File upload chưa lưu được theo dõi trong `pendingImages` / `pendingAudios` và xoá khi đổi file hoặc rời trang. Lưu lỗi status 0 / 5xx thì không xoá, tránh xoá nhầm file của bài đã lưu.
+  - Bài Jamendo: không đổi file nhạc, hiện link ghi công + giấy phép.
+- **Lưu ý kỹ thuật / Migration:** Không có migration. Cần chạy lại API để có 2 endpoint mới.
+- **Checklist [x] Các việc đã thực hiện:**
+  - [x] BE 2 endpoint; FE form thêm / sửa; `npx ng build` và `dotnet build -c Release` OK
+  - [x] Báo cáo Obsidian `Task/Admin - content management.md`
+  - [ ] Người dùng tự test, commit + PR
+- **Next steps:** Hiển thị ghi công Jamendo ở player / trang bài hát; nối player với API stream.
+
 ## [2026-12-25] - Giao diện quản lý bài hát + khối Nhập từ Jamendo (nhánh feature/song-crud)
 - **Thay đổi:**
   - FE mới: `features/admin/songs/song-list.ts` (/admin/songs), `jamendo-import.ts`; `core/admin/song-admin.service.ts`, `jamendo-admin.service.ts`; `core/models/song.ts`, `jamendo.ts`. Sửa `genre-admin.service.ts` (thêm `getAllGenres`), `admin.routes.ts` (bỏ `placeholder`).

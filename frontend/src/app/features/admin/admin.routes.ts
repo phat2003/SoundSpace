@@ -50,6 +50,17 @@ export const adminRoutes: Routes = [
     loadComponent: () => import('./songs/song-list').then((m) => m.SongList),
   },
   {
+    path: 'songs/new',
+    title: 'Thêm bài hát · SoundSpace',
+    loadComponent: () => import('./songs/song-form').then((m) => m.SongForm),
+  },
+  {
+    // :id được gán vào input id của SongForm (withComponentInputBinding).
+    path: 'songs/:id/edit',
+    title: 'Sửa bài hát · SoundSpace',
+    loadComponent: () => import('./songs/song-form').then((m) => m.SongForm),
+  },
+  {
     path: 'users',
     title: 'Quản lý người dùng · SoundSpace',
     loadComponent: () => import('./users/user-list').then((m) => m.UserList),

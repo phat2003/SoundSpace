@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { PagedResult } from '../models/paged-result';
-import { ContentSource, SongFilter, SongInList, SongStats } from '../models/song';
+import {
+  ContentSource,
+  CreateUpdateSongRequest,
+  Song,
+  SongFilter,
+  SongInList,
+  SongStats,
+} from '../models/song';
 
 /** Bộ lọc của bảng bài hát; chuỗi rỗng / null = không lọc. */
 export interface SongPagingQuery {
@@ -32,6 +39,19 @@ export class SongAdminService {
   };
 
   readonly getStats = () => this.http.get<SongStats>(`${this.apiUrl}/stats`);
+
+  readonly getSong = (id: string) => this.http.get<Song>(`${this.apiUrl}/${id}`);
+
+  /** Link nghe thử có hạn của bài tự tải lên (bài đang ẩn cũng nghe được). */
+  readonly getStreamUrl = (id: string) =>
+    this.http.get<{ url: string }>(`${this.apiUrl}/${id}/stream`);
+
+  readonly createSong = (request: CreateUpdateSongRequest) =>
+    this.http.post<Song>(this.apiUrl, request);
+
+  /** API tự xoá file nhạc / ảnh bìa cũ trên R2 nếu đổi file. */
+  readonly updateSong = (id: string, request: CreateUpdateSongRequest) =>
+    this.http.put<Song>(`${this.apiUrl}/${id}`, request);
 
   /** Ẩn / hiện nhiều bài một lần; bài bị ẩn thì người nghe không thấy và không phát được. */
   readonly updateVisibility = (ids: string[], isVisible: boolean) =>

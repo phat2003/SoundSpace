@@ -6,6 +6,7 @@ using SoundSpace.Api.Services;
 using SoundSpace.Core.Domain.Catalog;
 using SoundSpace.Core.Models;
 using SoundSpace.Core.Models.Catalog;
+using SoundSpace.Core.Models.Player;
 using SoundSpace.Core.SeedWorks;
 using SoundSpace.Core.SeedWorks.Constants;
 
@@ -59,6 +60,20 @@ namespace SoundSpace.Api.Controllers.AdminApi
             }
 
             return Ok(await ToDtoAsync(song, cancellationToken));
+        }
+
+        // Link nghe thử file nhạc của bài tự upload trong form sửa. Khác api/song/{id}/stream ở chỗ bài đang ẩn cũng nghe được.
+        // Bài Jamendo không cần gọi: SongDto đã có sẵn ExternalAudioUrl.
+        [HttpGet("{id:guid}/stream")]
+        public async Task<ActionResult<AudioStreamDto>> GetSongStreamUrlAsync(Guid id, CancellationToken cancellationToken)
+        {
+            var song = await _unitOfWork.Songs.GetByIdAsync(id, cancellationToken);
+            if (song?.AudioFilePath == null)
+            {
+                return NotFound(new[] { "Bài hát không có file nhạc trên R2." });
+            }
+
+            return Ok(await _fileStorageService.GetAudioUrlAsync(song.AudioFilePath));
         }
 
         [HttpPost]
