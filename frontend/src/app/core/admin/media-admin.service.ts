@@ -20,4 +20,14 @@ export class MediaAdminService {
 
   readonly deleteImage = (url: string) =>
     this.http.delete<void>(`${this.apiUrl}/image`, { params: { url } });
+
+  /** Gửi file MP3 vào bucket riêng tư, trả về key để lưu vào bài hát (không phải URL nghe được). */
+  readonly uploadAudio = (file: File) => {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<{ key: string }>(`${this.apiUrl}/audio`, body);
+  };
+
+  readonly deleteAudio = (key: string) =>
+    this.http.delete<void>(`${this.apiUrl}/audio`, { params: { key } });
 }

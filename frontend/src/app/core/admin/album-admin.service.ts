@@ -41,6 +41,9 @@ export class AlbumAdminService {
     return this.http.get<PagedResult<AlbumInList>>(`${this.apiUrl}/paging`, { params });
   };
 
+  /** Toàn bộ album theo tên A–Z, cho ô chọn album (form bài hát). */
+  readonly getAllAlbums = () => this.http.get<AlbumInList[]>(this.apiUrl);
+
   readonly getStats = () => this.http.get<AlbumStats>(`${this.apiUrl}/stats`);
 
   readonly getAlbum = (id: string) => this.http.get<Album>(`${this.apiUrl}/${id}`);

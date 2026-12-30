@@ -60,6 +60,14 @@ namespace SoundSpace.Data.Repositories
             };
         }
 
+        public async Task<List<AlbumInListDto>> GetAllOrderedAsync(CancellationToken cancellationToken = default)
+        {
+            var query = _context.Albums.OrderBy(x => x.Title);
+            var results = await _mapper.ProjectTo<AlbumInListDto>(query).ToListAsync(cancellationToken);
+            await FillArtistNamesAndSongCountsAsync(results, cancellationToken);
+            return results;
+        }
+
         public async Task<AlbumStatsDto> GetStatsAsync(CancellationToken cancellationToken = default)
         {
             var total = await _context.Albums.CountAsync(cancellationToken);

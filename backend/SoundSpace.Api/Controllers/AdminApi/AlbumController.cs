@@ -43,6 +43,13 @@ namespace SoundSpace.Api.Controllers.AdminApi
             return Ok(await _unitOfWork.Albums.GetAllPagingAsync(keyword, artistId, type, status, pageIndex, pageSize, cancellationToken));
         }
 
+        // Toàn bộ album (không phân trang), dùng cho ô chọn album ở form bài hát.
+        [HttpGet]
+        public async Task<ActionResult<List<AlbumInListDto>>> GetAlbumsAsync(CancellationToken cancellationToken)
+        {
+            return Ok(await _unitOfWork.Albums.GetAllOrderedAsync(cancellationToken));
+        }
+
         // Số liệu cho các thẻ đầu trang quản lý album.
         [HttpGet("stats")]
         public async Task<ActionResult<AlbumStatsDto>> GetAlbumStatsAsync(CancellationToken cancellationToken)
