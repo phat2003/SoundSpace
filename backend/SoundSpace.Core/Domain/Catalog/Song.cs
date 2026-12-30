@@ -12,8 +12,6 @@ namespace SoundSpace.Core.Domain.Catalog
     [Index(nameof(AlbumId))]
     [Index(nameof(GenreId))]
     [Index(nameof(PlayCount))]
-    // Mỗi bài Jamendo chỉ được nhập một lần (bài tự upload có ExternalId = null, PostgreSQL cho trùng null).
-    [Index(nameof(Source), nameof(ExternalId), IsUnique = true)]
     public class Song
     {
         [Key]
@@ -36,34 +34,16 @@ namespace SoundSpace.Core.Domain.Catalog
         [Required]
         public Guid GenreId { get; set; }
 
-        public ContentSource Source { get; set; } = ContentSource.Local;
-
         /// <summary>
-        /// Key của file MP3 trong bucket nhạc (private) trên Cloudflare R2, không phải URL công khai.
-        /// API cấp presigned URL có thời hạn mỗi lần phát (GET api/song/{id}/stream).
-        /// Null với bài Jamendo (phát bằng ExternalAudioUrl).
+        /// Đường dẫn file MP3 trong Firebase Storage (không phải URL công khai).
+        /// API sẽ cấp signed URL có thời hạn mỗi lần phát.
         /// </summary>
+        [Required]
         [MaxLength(500)]
-        public string? AudioFilePath { get; set; }
+        public required string AudioFilePath { get; set; }
 
-        /// <summary>Dung lượng file (byte), dùng để kiểm tra giới hạn upload. Bài Jamendo = 0.</summary>
+        /// <summary>Dung lượng file (byte), dùng để kiểm tra giới hạn upload.</summary>
         public long AudioFileSize { get; set; }
-
-        /// <summary>Id bài bên nguồn ngoài (id track của Jamendo); null = bài tự upload.</summary>
-        [MaxLength(50)]
-        public string? ExternalId { get; set; }
-
-        /// <summary>Link stream MP3 của Jamendo. Điều khoản Jamendo không cho lưu lại file nên phát thẳng từ link này.</summary>
-        [MaxLength(500)]
-        public string? ExternalAudioUrl { get; set; }
-
-        /// <summary>Trang của bài trên Jamendo. Phải hiển thị link này để ghi công (điều khoản Jamendo).</summary>
-        [MaxLength(500)]
-        public string? ExternalUrl { get; set; }
-
-        /// <summary>Giấy phép Creative Commons của bài, ví dụ http://creativecommons.org/licenses/by-nc-nd/3.0/</summary>
-        [MaxLength(500)]
-        public string? LicenseUrl { get; set; }
 
         /// <summary>Null = dùng ảnh bìa của album.</summary>
         [MaxLength(500)]
