@@ -1,3 +1,16 @@
+## [2026-12-30] - GitHub Actions CI (nhánh feature/ci)
+- **Thay đổi:** `.github/workflows/ci.yml`: viết lại từ mẫu .NET của GitHub thành 2 job chạy song song, frontend và backend.
+- **Quyết định kỹ thuật / Fix lỗi:**
+  - Chạy khi push / PR vào `develop` và `main`.
+  - Frontend (Node 24): `npm ci` → Prettier → Vitest → build production.
+  - Backend (.NET 8): build `SoundSpace.Api` (không dùng `SoundSpace.slnx` vì chứa đường dẫn riêng của máy) → `dotnet ef migrations has-pending-model-changes`. Bỏ `dotnet test` vì chưa có project test.
+  - Không cần secret, không cần database.
+- **Lưu ý kỹ thuật / Migration:** Không có migration. Nâng phiên bản EF Core thì sửa cả phiên bản `dotnet-ef` trong `ci.yml`.
+- **Checklist [x] Các việc đã thực hiện:**
+  - [x] Chạy thử các lệnh của workflow trong bản clone sạch trên Windows: OK
+  - [ ] Người dùng commit, push, mở PR và xem kết quả trên tab Actions
+- **Next steps:** Bắt buộc CI xanh mới được merge (branch protection); thêm `dotnet test` khi có project test. `main` đang chứa commit revert PR #20: phải revert lại commit revert đó trước khi merge `develop` vào `main`.
+
 ## [2026-12-28] - Giao diện Thêm / Sửa bài hát (nhánh feature/song-crud)
 - **Thay đổi:**
   - FE mới: `features/admin/songs/song-form.ts` (/admin/songs/new, /admin/songs/:id/edit), `audio-upload-field.ts`, `audio-preview.ts`, `song-artist-picker.ts`; `shared/utils/validate-audio.ts`, `read-audio-duration.ts`. Sửa `song-list.ts` (nút thêm / sửa, thông báo), `admin.routes.ts`, `core/models/song.ts`, `song/media/album-admin.service.ts`.
